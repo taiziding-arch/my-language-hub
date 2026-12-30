@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<title>My Language Hub · 每日语言学习中心</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --card-2: #172235;
+  --deep: #0b1220;
+  --line: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --green: #4ade80;
+  --red: #f87171;
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 240px;
+  background: radial-gradient(ellipse 70% 100% at 50% -30%, rgba(59,130,246,.10), transparent 70%);
+  pointer-events: none;
+}
+.page {
+  position: relative;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px 104px;
+}
+.header h1 { font-size: 24px; font-weight: 700; letter-spacing: -.2px; }
+.header .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.progress-card { margin-top: 16px; }
+.progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.progress-label { font-size: 14px; font-weight: 600; }
+.progress-value { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 8px; background: var(--deep); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); border-radius: 999px; transition: width .35s ease; }
+.hint { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.tasks { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.lang-card { border-left-width: 4px; border-left-style: solid; }
+.lang-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+.lang-head strong { font-size: 16px; }
+.lang-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.task-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-top: 1px solid var(--line); gap: 10px;
+}
+.task-info { flex: 1; min-width: 0; cursor: pointer; }
+.task-title { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.task-title .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
+.task-row.done .task-title { color: var(--muted); text-decoration: line-through; }
+.task-row.done .task-title .dot { background: var(--green); }
+.task-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.task-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.task-min { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.btn {
+  background: var(--accent); color: #fff; border: none; border-radius: 8px;
+  padding: 6px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+  transition: opacity .15s, transform .1s;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn:active { transform: scale(.97); }
+.btn.ghost { background: var(--deep); color: var(--muted); border: 1px solid var(--line); }
+.btn.green { background: #16a34a; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.badge.done { font-size: 12px; color: var(--green); cursor: pointer; }
+
+.bottom-nav {
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
+  bottom: 0; width: 100%; max-width: 560px;
+  background: rgba(15,23,42,.96); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  display: flex; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+.nav-btn {
+  flex: 1; background: none; border: none; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 11px; cursor: pointer; font-family: inherit; padding: 4px 2px;
+}
+.nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn.active { color: var(--accent); }
+
+.section-head { margin: 18px 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.section-head h2 { font-size: 17px; font-weight: 700; }
+.section-head .sub { font-size: 12px; color: var(--muted); }
+.row { display: flex; gap: 8px; align-items: center; }
+.row.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+
+input, select, textarea {
+  width: 100%; background: var(--deep); border: 1px solid var(--line);
+  border-radius: 10px; color: var(--text); padding: 10px 12px;
+  font-size: 14px; font-family: inherit; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+input::placeholder, textarea::placeholder { color: #64748b; }
+label.field { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.chip {
+  background: var(--deep); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+  font-family: inherit; white-space: nowrap;
+}
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chip:hover:not(.active) { color: var(--text); border-color: #475569; }
+.chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+
+.item-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; }
+.item-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(59,130,246,.3); }
+.item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tag { font-size: 11px; font-weight: 600; color: var(--accent); background: rgba(59,130,246,.12); padding: 2px 7px; border-radius: 6px; }
+.tag.soft { color: var(--muted); background: rgba(148,163,184,.1); font-weight: 500; }
+.item-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.link-btn {
+  background: none; border: none; color: var(--muted); font-size: 12px;
+  cursor: pointer; padding: 2px 0; font-family: inherit;
+}
+.link-btn:hover { color: var(--accent); }
+.link-btn.play { color: #60a5fa; }
+.link-btn.danger:hover { color: var(--red); }
+.main-text { font-size: 15px; line-height: 1.55; word-break: break-word; }
+.sub-text { font-size: 13px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+.hint-text { font-size: 12px; color: #7dd3fc; margin-top: 6px; line-height: 1.5; }
+.ipa { color: #60a5fa; font-size: 13px; font-weight: 400; margin-left: 5px; }
+.example { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+.list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.count { font-size: 12px; color: var(--muted); }
+.state { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 13px; }
+.state.error { color: var(--red); }
+.state.ok { color: var(--green); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(10px);
+  background: #0b1220; border: 1px solid var(--line); color: var(--text);
+  padding: 9px 16px; border-radius: 999px; font-size: 13px; z-index: 60;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(2,6,23,.75); z-index: 50;
+  display: none; align-items: flex-end; justify-content: center;
+}
+.modal-mask.open { display: flex; }
+.modal {
+  width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 18px 18px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+}
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.modal-head h3 { font-size: 17px; }
+.modal-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.close-btn { background: var(--deep); border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.footer-tools { margin-top: 22px; text-align: center; font-size: 12px; color: #64748b; }
+.footer-tools button { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; text-decoration: underline; font-family: inherit; }
+.footer-tools button + button { margin-left: 14px; }
+
+@media (min-width: 720px) {
+  .page { padding-top: 32px; }
+  .modal-mask { align-items: center; }
+  .modal { border-radius: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="app"></div>
+
+<nav class="bottom-nav" id="nav" aria-label="主导航"></nav>
+<div class="toast" id="toast"></div>
+<div class="modal-mask" id="mask"><div class="modal" id="modal"></div></div>
+
+<script id="hub-data" type="application/json">{"plan":{"total":45,"groups":[{"code":"EN","name":"英语","minutes":20,"color":"#3b82f6","items":[{"id":31,"title":"词汇复习","subtitle":"百词斩单词 + AI 补充，先复习后新学","minutes":5},{"id":32,"title":"听力训练","subtitle":"30~90 秒业务对话盲听","minutes":7},{"id":33,"title":"跟读发音","subtitle":"模仿美式发音，跟读 3~5 遍","minutes":3},{"id":34,"title":"商务情景口语","subtitle":"询价 / 报价 / 谈判场景开口练习","minutes":5}]},{"code":"RU","name":"俄语","minutes":15,"color":"#ef4444","items":[{"id":35,"title":"教材复习","subtitle":"复习上节课单词与课文","minutes":5},{"id":36,"title":"课文听读","subtitle":"听读俄语课文，熟悉发音","minutes":5},{"id":37,"title":"少量新内容","subtitle":"控制在掌握范围内推进","minutes":3},{"id":38,"title":"小测","subtitle":"回顾今天学的知识点","minutes":2}]},{"code":"TH","name":"泰语","minutes":5,"color":"#10b981","items":[{"id":39,"title":"每日一句","subtitle":"一句实用泰语 + 中文谐音 + 发音","minutes":5}]},{"code":"AR","name":"阿拉伯语","minutes":5,"color":"#f59e0b","items":[{"id":40,"title":"每日一句","subtitle":"一句海湾阿拉伯语 + 中文谐音 + 发音","minutes":5}]}]},"adverbs":[{"word":"frankly","ipa":"/ˈfræŋkli/","meaning":"坦率地说","example":"Frankly, the price is a bit high.（坦率地说，价格有点高。）","exEn":"Frankly, the price is a bit high.","exZh":"坦率地说，价格有点高。","category":"态度与语气副词"},{"word":"honestly","ipa":"/ˈɑːnɪstli/","meaning":"老实说","example":"Honestly, that's our best offer.（老实说，这已是我们最优报价。）","exEn":"Honestly, that's our best offer.","exZh":"老实说，这已是我们最优报价。","category":"态度与语气副词"},{"word":"actually","ipa":"/ˈæktʃuəli/","meaning":"实际上","example":"We actually have it in stock.（我们实际上有现货。）","exEn":"We actually have it in stock.","exZh":"我们实际上有现货。","category":"态度与语气副词"},{"word":"obviously","ipa":"/ˈɑːbviəsli/","meaning":"显然","example":"Obviously, quality comes first.（显然，质量第一。）","exEn":"Obviously, quality comes first.","exZh":"显然，质量第一。","category":"态度与语气副词"},{"word":"apparently","ipa":"/əˈpærəntli/","meaning":"看来、显然","example":"Apparently, the shipment was delayed.（看来，那批货延误了。）","exEn":"Apparently, the shipment was delayed.","exZh":"看来，那批货延误了。","category":"态度与语气副词"},{"word":"definitely","ipa":"/ˈdefɪnətli/","meaning":"绝对、一定","example":"We can definitely meet the deadline.（我们肯定能按时完成。）","exEn":"We can definitely meet the deadline.","exZh":"我们肯定能按时完成。","category":"态度与语气副词"},{"word":"certainly","ipa":"/ˈsɜːrtnli/","meaning":"当然、肯定","example":"Certainly, I'll send the catalog today.（当然，我今天就发目录。）","exEn":"Certainly, I'll send the catalog today.","exZh":"当然，我今天就发目录。","category":"态度与语气副词"},{"word":"absolutely","ipa":"/ˈæbsəluːtli/","meaning":"绝对、完全","example":"The quality is absolutely reliable.（质量绝对可靠。）","exEn":"The quality is absolutely reliable.","exZh":"质量绝对可靠。","category":"态度与语气副词"},{"word":"particularly","ipa":"/pərˈtɪkjələrli/","meaning":"尤其、特别","example":"This model is particularly popular in the Middle East.（这款在中东尤其受欢迎。）","exEn":"This model is particularly popular in the Middle East.","exZh":"这款在中东尤其受欢迎。","category":"程度副词"},{"word":"especially","ipa":"/ɪˈspeʃəli/","meaning":"尤其","example":"I like SUVs, especially Chinese brands.（我喜欢 SUV，尤其是中国品牌。）","exEn":"I like SUVs, especially Chinese brands.","exZh":"我喜欢 SUV，尤其是中国品牌。","category":"程度副词"},{"word":"slightly","ipa":"/ˈslaɪtli/","meaning":"稍微","example":"The price is slightly higher this time.（这次价格稍微高了一点。）","exEn":"The price is slightly higher this time.","exZh":"这次价格稍微高了一点。","category":"程度副词"},{"word":"significantly","ipa":"/sɪɡˈnɪfɪkəntli/","meaning":"显著地","example":"Orders have increased significantly.（订单显著增加。）","exEn":"Orders have increased significantly.","exZh":"订单显著增加。","category":"程度副词"},{"word":"relatively","ipa":"/ˈrelətɪvli/","meaning":"相对地","example":"Sea freight is relatively cheap.（海运相对便宜。）","exEn":"Sea freight is relatively cheap.","exZh":"海运相对便宜。","category":"程度副词"},{"word":"approximately","ipa":"/əˈprɑːksɪmətli/","meaning":"大约","example":"Delivery takes approximately 20 days.（交货大约需要 20 天。）","exEn":"Delivery takes approximately 20 days.","exZh":"交货大约需要 20 天。","category":"程度副词"},{"word":"exactly","ipa":"/ɪɡˈzæktli/","meaning":"确切地","example":"That's exactly what we need.（这正是我们需要的。）","exEn":"That's exactly what we need.","exZh":"这正是我们需要的。","category":"程度副词"},{"word":"basically","ipa":"/ˈbeɪsɪkli/","meaning":"基本上","example":"It's basically the same product.（基本上是同一款产品。）","exEn":"It's basically the same product.","exZh":"基本上是同一款产品。","category":"程度副词"},{"word":"essentially","ipa":"/ɪˈsenʃəli/","meaning":"本质上","example":"The two parts are essentially the same.（这两个配件本质上一样。）","exEn":"The two parts are essentially the same.","exZh":"这两个配件本质上一样。","category":"程度副词"},{"word":"generally","ipa":"/ˈdʒenərəli/","meaning":"一般来说","example":"Our prices are generally competitive.（我们的价格总体有竞争力。）","exEn":"Our prices are generally competitive.","exZh":"我们的价格总体有竞争力。","category":"程度副词"},{"word":"always","ipa":"/ˈɔːlweɪz/","meaning":"总是","example":"We always inspect before shipping.（我们发货前总是检验。）","exEn":"We always inspect before shipping.","exZh":"我们发货前总是检验。","category":"频率副词"},{"word":"usually","ipa":"/ˈjuːʒuəli/","meaning":"通常","example":"We usually quote within 24 hours.（我们通常 24 小时内报价。）","exEn":"We usually quote within 24 hours.","exZh":"我们通常 24 小时内报价。","category":"频率副词"},{"word":"often","ipa":"/ˈɔːfn/","meaning":"经常","example":"Customers often ask for the OE number.（客户经常问 OE 编号。）","exEn":"Customers often ask for the OE number.","exZh":"客户经常问 OE 编号。","category":"频率副词"},{"word":"frequently","ipa":"/ˈfriːkwəntli/","meaning":"频繁地","example":"We frequently ship to Dubai.（我们常发货到迪拜。）","exEn":"We frequently ship to Dubai.","exZh":"我们常发货到迪拜。","category":"频率副词"},{"word":"sometimes","ipa":"/ˈsʌmtaɪmz/","meaning":"有时","example":"Prices sometimes change by season.（价格有时随季节变化。）","exEn":"Prices sometimes change by season.","exZh":"价格有时随季节变化。","category":"频率副词"},{"word":"occasionally","ipa":"/əˈkeɪʒənəli/","meaning":"偶尔","example":"We occasionally offer free samples.（我们偶尔提供免费样品。）","exEn":"We occasionally offer free samples.","exZh":"我们偶尔提供免费样品。","category":"频率副词"},{"word":"rarely","ipa":"/ˈrerli/","meaning":"很少","example":"We rarely have quality issues.（我们很少出现质量问题。）","exEn":"We rarely have quality issues.","exZh":"我们很少出现质量问题。","category":"频率副词"},{"word":"currently","ipa":"/ˈkɜːrəntli/","meaning":"目前","example":"We are currently expanding our product line.（我们目前正在扩充产品线。）","exEn":"We are currently expanding our product line.","exZh":"我们目前正在扩充产品线。","category":"时间与顺序副词"},{"word":"recently","ipa":"/ˈriːsntli/","meaning":"最近","example":"We recently added several new brands.（我们最近新增了几个品牌。）","exEn":"We recently added several new brands.","exZh":"我们最近新增了几个品牌。","category":"时间与顺序副词"},{"word":"previously","ipa":"/ˈpriːviəsli/","meaning":"之前","example":"We previously worked with a local distributor.（我们之前和当地经销商合作过。）","exEn":"We previously worked with a local distributor.","exZh":"我们之前和当地经销商合作过。","category":"时间与顺序副词"},{"word":"immediately","ipa":"/ɪˈmiːdiətli/","meaning":"立即","example":"Please reply to the email immediately.（请立即回复邮件。）","exEn":"Please reply to the email immediately.","exZh":"请立即回复邮件。","category":"时间与顺序副词"},{"word":"eventually","ipa":"/ɪˈventʃuəli/","meaning":"最终、终于","example":"They eventually placed a trial order.（他们最终下了试单。）","exEn":"They eventually placed a trial order.","exZh":"他们最终下了试单。","category":"时间与顺序副词"},{"word":"ultimately","ipa":"/ˈʌltɪmətli/","meaning":"最终、归根结底","example":"Ultimately, quality decides the price.（归根结底，质量决定价格。）","exEn":"Ultimately, quality decides the price.","exZh":"归根结底，质量决定价格。","category":"时间与顺序副词"},{"word":"gradually","ipa":"/ˈɡrædʒuəli/","meaning":"逐渐地","example":"The market is gradually recovering.（市场正在逐渐回暖。）","exEn":"The market is gradually recovering.","exZh":"市场正在逐渐回暖。","category":"时间与顺序副词"},{"word":"finally","ipa":"/ˈfaɪnəli/","meaning":"最后","example":"Finally, we agreed on the price.（最后，我们谈妥了价格。）","exEn":"Finally, we agreed on the price.","exZh":"最后，我们谈妥了价格。","category":"时间与顺序副词"},{"word":"probably","ipa":"/ˈprɑːbəbli/","meaning":"大概、很可能","example":"The order will probably arrive next week.（订单大概下周到。）","exEn":"The order will probably arrive next week.","exZh":"订单大概下周到。","category":"方式、连接与可能"},{"word":"possibly","ipa":"/ˈpɑːsəbli/","meaning":"可能","example":"Can you possibly ship it earlier?（你们能尽量早点发货吗？）","exEn":"Can you possibly ship it earlier?","exZh":"你们能尽量早点发货吗？","category":"方式、连接与可能"},{"word":"specifically","ipa":"/spəˈsɪfɪkli/","meaning":"具体地","example":"Tell me specifically which parts you need.（具体告诉我你需要哪些配件。）","exEn":"Tell me specifically which parts you need.","exZh":"具体告诉我你需要哪些配件。","category":"方式、连接与可能"},{"word":"directly","ipa":"/dəˈrektli/","meaning":"直接地","example":"You can contact the factory directly.（你可以直接联系工厂。）","exEn":"You can contact the factory directly.","exZh":"你可以直接联系工厂。","category":"方式、连接与可能"},{"word":"sincerely","ipa":"/sɪnˈsɪrli/","meaning":"真诚地","example":"We sincerely hope to work with you.（我们真诚希望与您合作。）","exEn":"We sincerely hope to work with you.","exZh":"我们真诚希望与您合作。","category":"方式、连接与可能"}],"adverbCats":["态度与语气副词","程度副词","频率副词","时间与顺序副词","方式、连接与可能"],"travel":[{"lang":"JA","scene":"基本用语","text":"こんにちは","roman":"Konnichiwa","zh":"你好"},{"lang":"JA","scene":"基本用语","text":"こんばんは","roman":"Konbanwa","zh":"晚上好"},{"lang":"JA","scene":"基本用语","text":"ありがとうございます","roman":"Arigatō gozaimasu","zh":"谢谢"},{"lang":"JA","scene":"基本用语","text":"すみません","roman":"Sumimasen","zh":"不好意思／劳驾"},{"lang":"JA","scene":"基本用语","text":"はい","roman":"Hai","zh":"是"},{"lang":"JA","scene":"基本用语","text":"いいえ","roman":"Iie","zh":"不／不是"},{"lang":"JA","scene":"基本用语","text":"お願いします","roman":"Onegai shimasu","zh":"请／拜托"},{"lang":"JA","scene":"基本用语","text":"わかりません","roman":"Wakarimasen","zh":"我不明白"},{"lang":"JA","scene":"基本用语","text":"英語を話せますか","roman":"Eigo o hanasemasu ka","zh":"您会说英语吗"},{"lang":"JA","scene":"基本用语","text":"大丈夫です","roman":"Daijōbu desu","zh":"没关系／不用了"},{"lang":"JA","scene":"问路","text":"トイレはどこですか","roman":"Toire wa doko desu ka","zh":"洗手间在哪里"},{"lang":"JA","scene":"问路","text":"駅はどこですか","roman":"Eki wa doko desu ka","zh":"车站在哪里"},{"lang":"JA","scene":"问路","text":"ホテルまでどう行きますか","roman":"Hoteru made dō ikimasu ka","zh":"去酒店怎么走"},{"lang":"JA","scene":"问路","text":"ここはどこですか","roman":"Koko wa doko desu ka","zh":"这里是哪里"},{"lang":"JA","scene":"问路","text":"空港へ行きたいです","roman":"Kūkō e ikitai desu","zh":"我想去机场"},{"lang":"JA","scene":"购物","text":"いくらですか","roman":"Ikura desu ka","zh":"多少钱"},{"lang":"JA","scene":"购物","text":"これ、ください","roman":"Kore, kudasai","zh":"请给我这个"},{"lang":"JA","scene":"购物","text":"高いです","roman":"Takai desu","zh":"太贵了"},{"lang":"JA","scene":"购物","text":"もう少し安くなりますか","roman":"Mō sukoshi yasuku narimasu ka","zh":"能再便宜一点吗"},{"lang":"JA","scene":"购物","text":"カードで払えますか","roman":"Kādo de haraemasu ka","zh":"能刷卡吗"},{"lang":"JA","scene":"点餐","text":"メニューをください","roman":"Menyū o kudasai","zh":"请给我菜单"},{"lang":"JA","scene":"点餐","text":"おすすめは何ですか","roman":"Osusume wa nan desu ka","zh":"有什么推荐"},{"lang":"JA","scene":"点餐","text":"水をください","roman":"Mizu o kudasai","zh":"请给我水"},{"lang":"JA","scene":"点餐","text":"お会計、お願いします","roman":"Okaikei, onegai shimasu","zh":"请结账"},{"lang":"JA","scene":"求助","text":"助けてください","roman":"Tasukete kudasai","zh":"请帮帮我"},{"lang":"JA","scene":"求助","text":"警察を呼んでください","roman":"Keisatsu o yonde kudasai","zh":"请叫警察"},{"lang":"JA","scene":"求助","text":"病院はどこですか","roman":"Byōin wa doko desu ka","zh":"医院在哪里"},{"lang":"JA","scene":"求助","text":"財布をなくしました","roman":"Saifu o nakushimashita","zh":"我钱包丢了"},{"lang":"ES","scene":"基本用语","text":"Hola","roman":"欧拉","zh":"你好"},{"lang":"ES","scene":"基本用语","text":"Gracias","roman":"格拉西亚斯","zh":"谢谢"},{"lang":"ES","scene":"基本用语","text":"Por favor","roman":"波尔 法沃尔","zh":"请／劳驾"},{"lang":"ES","scene":"基本用语","text":"Sí","roman":"西","zh":"是"},{"lang":"ES","scene":"基本用语","text":"No","roman":"诺","zh":"不／不是"},{"lang":"ES","scene":"基本用语","text":"Perdón","roman":"贝尔东","zh":"对不起"},{"lang":"ES","scene":"基本用语","text":"De nada","roman":"德 纳达","zh":"不客气"},{"lang":"ES","scene":"基本用语","text":"No entiendo","roman":"诺 恩蒂恩多","zh":"我不明白"},{"lang":"ES","scene":"基本用语","text":"¿Habla inglés?","roman":"阿布拉 因格莱斯","zh":"您会说英语吗"},{"lang":"ES","scene":"基本用语","text":"Está bien","roman":"埃斯塔 比恩","zh":"好的／没关系"},{"lang":"ES","scene":"问路","text":"¿Dónde está el baño?","roman":"东德 埃斯塔 埃尔 巴尼奥","zh":"洗手间在哪里"},{"lang":"ES","scene":"问路","text":"¿Dónde está la estación?","roman":"东德 埃斯塔 拉 埃斯塔西翁","zh":"车站在哪里"},{"lang":"ES","scene":"问路","text":"¿Cómo llego al hotel?","roman":"科莫 耶戈 阿尔 欧特尔","zh":"去酒店怎么走"},{"lang":"ES","scene":"问路","text":"Estoy perdido","roman":"埃斯托伊 佩尔迪多","zh":"我迷路了"},{"lang":"ES","scene":"问路","text":"¿Dónde está...?","roman":"东德 埃斯塔","zh":"……在哪里"},{"lang":"ES","scene":"购物","text":"¿Cuánto cuesta?","roman":"宽托 库埃斯塔","zh":"多少钱"},{"lang":"ES","scene":"购物","text":"Esto, por favor","roman":"埃斯托 波尔 法沃尔","zh":"请给我这个"},{"lang":"ES","scene":"购物","text":"Es caro","roman":"埃斯 卡罗","zh":"太贵了"},{"lang":"ES","scene":"购物","text":"¿Puede ser más barato?","roman":"普埃德 塞尔 马斯 巴拉托","zh":"能便宜一点吗"},{"lang":"ES","scene":"购物","text":"¿Aceptan tarjeta?","roman":"阿塞普坦 塔尔赫塔","zh":"能刷卡吗"},{"lang":"ES","scene":"点餐","text":"La carta, por favor","roman":"拉 卡尔塔 波尔 法沃尔","zh":"请给我菜单"},{"lang":"ES","scene":"点餐","text":"¿Qué recomienda?","roman":"凯 雷科米恩达","zh":"有什么推荐"},{"lang":"ES","scene":"点餐","text":"Agua, por favor","roman":"阿瓜 波尔 法沃尔","zh":"请给我水"},{"lang":"ES","scene":"点餐","text":"La cuenta, por favor","roman":"拉 库恩塔 波尔 法沃尔","zh":"请结账"},{"lang":"ES","scene":"求助","text":"Ayuda","roman":"阿尤达","zh":"救命／帮帮我"},{"lang":"ES","scene":"求助","text":"Llame a la policía","roman":"亚梅 阿 拉 波利西亚","zh":"请叫警察"},{"lang":"ES","scene":"求助","text":"¿Dónde está el hospital?","roman":"东德 埃斯塔 埃尔 奥斯皮塔尔","zh":"医院在哪里"},{"lang":"ES","scene":"求助","text":"Perdí mi cartera","roman":"佩尔迪 米 卡尔特拉","zh":"我丢了钱包"}],"vocab":[{"id":6,"lang":"EN","headword":"transmission","meaning":"变速箱","phonetic":"","pos":"","tags":"汽车配件","example":"","category":""},{"id":7,"lang":"EN","headword":"radiator","meaning":"散热器；水箱","phonetic":"","pos":"","tags":"汽车配件","example":"","category":""},{"id":8,"lang":"EN","headword":"shipment","meaning":"货运；发货","phonetic":"","pos":"","tags":"物流","example":"We will arrange the shipment next week.","category":""},{"id":9,"lang":"EN","headword":"quotation","meaning":"报价单","phonetic":"","pos":"","tags":"商务","example":"Please send me a quotation for 200 pieces.","category":""},{"id":10,"lang":"EN","headword":"invoice","meaning":"发票","phonetic":"","pos":"","tags":"商务","example":"","category":""},{"id":11,"lang":"EN","headword":"customs clearance","meaning":"清关","phonetic":"","pos":"","tags":"物流","example":"","category":""},{"id":12,"lang":"EN","headword":"delivery time","meaning":"交期","phonetic":"","pos":"","tags":"商务","example":"","category":""},{"id":13,"lang":"EN","headword":"payment terms","meaning":"付款条件","phonetic":"","pos":"","tags":"商务","example":"","category":""},{"id":14,"lang":"EN","headword":"warranty","meaning":"质保；保修","phonetic":"","pos":"","tags":"商务","example":"","category":""},{"id":15,"lang":"EN","headword":"MOQ","meaning":"最小起订量","phonetic":"","pos":"","tags":"商务","example":"What is your MOQ for this item?","category":""},{"id":16,"lang":"EN","headword":"frankly","meaning":"坦率地说","phonetic":"/ˈfræŋkli/","pos":"adv.","tags":"","example":"Frankly, the price is a bit high.（坦率地说，价格有点高。）","category":"态度与语气副词（表态、强调）"},{"id":17,"lang":"EN","headword":"honestly","meaning":"老实说","phonetic":"/ˈɑːnɪstli/","pos":"adv.","tags":"","example":"Honestly, that's our best offer.（老实说，这已是我们最优报价。）","category":"态度与语气副词（表态、强调）"},{"id":18,"lang":"EN","headword":"actually","meaning":"实际上","phonetic":"/ˈæktʃuəli/","pos":"adv.","tags":"","example":"We actually have it in stock.（我们实际上有现货。）","category":"态度与语气副词（表态、强调）"},{"id":19,"lang":"EN","headword":"obviously","meaning":"显然","phonetic":"/ˈɑːbviəsli/","pos":"adv.","tags":"","example":"Obviously, quality comes first.（显然，质量第一。）","category":"态度与语气副词（表态、强调）"},{"id":20,"lang":"EN","headword":"apparently","meaning":"看来、显然","phonetic":"/əˈpærəntli/","pos":"adv.","tags":"","example":"Apparently, the shipment was delayed.（看来，那批货延误了。）","category":"态度与语气副词（表态、强调）"},{"id":21,"lang":"EN","headword":"definitely","meaning":"绝对、一定","phonetic":"/ˈdefɪnətli/","pos":"adv.","tags":"","example":"We can definitely meet the deadline.（我们肯定能按时完成。）","category":"态度与语气副词（表态、强调）"},{"id":22,"lang":"EN","headword":"certainly","meaning":"当然、肯定","phonetic":"/ˈsɜːrtnli/","pos":"adv.","tags":"","example":"Certainly, I'll send the catalog today.（当然，我今天就发目录。）","category":"态度与语气副词（表态、强调）"},{"id":23,"lang":"EN","headword":"absolutely","meaning":"绝对、完全","phonetic":"/ˈæbsəluːtli/","pos":"adv.","tags":"","example":"The quality is absolutely reliable.（质量绝对可靠。）","category":"态度与语气副词（表态、强调）"},{"id":24,"lang":"EN","headword":"particularly","meaning":"尤其、特别","phonetic":"/pərˈtɪkjələrli/","pos":"adv.","tags":"","example":"This model is particularly popular in the Middle East.（这款在中东尤其受欢迎。）","category":"程度副词（强弱、差异）"},{"id":25,"lang":"EN","headword":"especially","meaning":"尤其","phonetic":"/ɪˈspeʃəli/","pos":"adv.","tags":"","example":"I like SUVs, especially Chinese brands.（我喜欢 SUV，尤其是中国品牌。）","category":"程度副词（强弱、差异）"},{"id":26,"lang":"EN","headword":"slightly","meaning":"稍微","phonetic":"/ˈslaɪtli/","pos":"adv.","tags":"","example":"The price is slightly higher this time.（这次价格稍微高了一点。）","category":"程度副词（强弱、差异）"},{"id":27,"lang":"EN","headword":"significantly","meaning":"显著地","phonetic":"/sɪɡˈnɪfɪkəntli/","pos":"adv.","tags":"","example":"Orders have increased significantly.（订单显著增加。）","category":"程度副词（强弱、差异）"},{"id":28,"lang":"EN","headword":"relatively","meaning":"相对地","phonetic":"/ˈrelətɪvli/","pos":"adv.","tags":"","example":"Sea freight is relatively cheap.（海运相对便宜。）","category":"程度副词（强弱、差异）"},{"id":29,"lang":"EN","headword":"approximately","meaning":"大约","phonetic":"/əˈprɑːksɪmətli/","pos":"adv.","tags":"","example":"Delivery takes approximately 20 days.（交货大约需要 20 天。）","category":"程度副词（强弱、差异）"},{"id":30,"lang":"EN","headword":"exactly","meaning":"确切地","phonetic":"/ɪɡˈzæktli/","pos":"adv.","tags":"","example":"That's exactly what we need.（这正是我们需要的。）","category":"程度副词（强弱、差异）"},{"id":31,"lang":"EN","headword":"basically","meaning":"基本上","phonetic":"/ˈbeɪsɪkli/","pos":"adv.","tags":"","example":"It's basically the same product.（基本上是同一款产品。）","category":"程度副词（强弱、差异）"},{"id":32,"lang":"EN","headword":"essentially","meaning":"本质上","phonetic":"/ɪˈsenʃəli/","pos":"adv.","tags":"","example":"The two parts are essentially the same.（这两个配件本质上一样。）","category":"程度副词（强弱、差异）"},{"id":33,"lang":"EN","headword":"generally","meaning":"一般来说","phonetic":"/ˈdʒenərəli/","pos":"adv.","tags":"","example":"Our prices are generally competitive.（我们的价格总体有竞争力。）","category":"程度副词（强弱、差异）"},{"id":34,"lang":"EN","headword":"always","meaning":"总是","phonetic":"/ˈɔːlweɪz/","pos":"adv.","tags":"","example":"We always inspect before shipping.（我们发货前总是检验。）","category":"频率副词（多久一次）"},{"id":35,"lang":"EN","headword":"usually","meaning":"通常","phonetic":"/ˈjuːʒuəli/","pos":"adv.","tags":"","example":"We usually quote within 24 hours.（我们通常 24 小时内报价。）","category":"频率副词（多久一次）"},{"id":36,"lang":"EN","headword":"often","meaning":"经常","phonetic":"/ˈɔːfn/","pos":"adv.","tags":"","example":"Customers often ask for the OE number.（客户经常问 OE 编号。）","category":"频率副词（多久一次）"},{"id":37,"lang":"EN","headword":"frequently","meaning":"频繁地","phonetic":"/ˈfriːkwəntli/","pos":"adv.","tags":"","example":"We frequently ship to Dubai.（我们常发货到迪拜。）","category":"频率副词（多久一次）"},{"id":38,"lang":"EN","headword":"sometimes","meaning":"有时","phonetic":"/ˈsʌmtaɪmz/","pos":"adv.","tags":"","example":"Prices sometimes change by season.（价格有时随季节变化。）","category":"频率副词（多久一次）"},{"id":39,"lang":"EN","headword":"occasionally","meaning":"偶尔","phonetic":"/əˈkeɪʒənəli/","pos":"adv.","tags":"","example":"We occasionally offer free samples.（我们偶尔提供免费样品。）","category":"频率副词（多久一次）"},{"id":40,"lang":"EN","headword":"rarely","meaning":"很少","phonetic":"/ˈrerli/","pos":"adv.","tags":"","example":"We rarely have quality issues.（我们很少出现质量问题。）","category":"频率副词（多久一次）"},{"id":41,"lang":"EN","headword":"currently","meaning":"目前","phonetic":"/ˈkɜːrəntli/","pos":"adv.","tags":"","example":"We are currently expanding our product line.（我们目前正在扩充产品线。）","category":"时间与顺序副词（何时、先后）"},{"id":42,"lang":"EN","headword":"recently","meaning":"最近","phonetic":"/ˈriːsntli/","pos":"adv.","tags":"","example":"We recently added several new brands.（我们最近新增了几个品牌。）","category":"时间与顺序副词（何时、先后）"},{"id":43,"lang":"EN","headword":"previously","meaning":"之前","phonetic":"/ˈpriːviəsli/","pos":"adv.","tags":"","example":"We previously worked with a local distributor.（我们之前和当地经销商合作过。）","category":"时间与顺序副词（何时、先后）"},{"id":44,"lang":"EN","headword":"immediately","meaning":"立即","phonetic":"/ɪˈmiːdiətli/","pos":"adv.","tags":"","example":"Please reply to the email immediately.（请立即回复邮件。）","category":"时间与顺序副词（何时、先后）"},{"id":45,"lang":"EN","headword":"eventually","meaning":"最终、终于","phonetic":"/ɪˈventʃuəli/","pos":"adv.","tags":"","example":"They eventually placed a trial order.（他们最终下了试单。）","category":"时间与顺序副词（何时、先后）"},{"id":46,"lang":"EN","headword":"ultimately","meaning":"最终、归根结底","phonetic":"/ˈʌltɪmətli/","pos":"adv.","tags":"","example":"Ultimately, quality decides the price.（归根结底，质量决定价格。）","category":"时间与顺序副词（何时、先后）"},{"id":47,"lang":"EN","headword":"gradually","meaning":"逐渐地","phonetic":"/ˈɡrædʒuəli/","pos":"adv.","tags":"","example":"The market is gradually recovering.（市场正在逐渐回暖。）","category":"时间与顺序副词（何时、先后）"},{"id":48,"lang":"EN","headword":"finally","meaning":"最后","phonetic":"/ˈfaɪnəli/","pos":"adv.","tags":"","example":"Finally, we agreed on the price.（最后，我们谈妥了价格。）","category":"时间与顺序副词（何时、先后）"},{"id":49,"lang":"EN","headword":"probably","meaning":"大概、很可能","phonetic":"/ˈprɑːbəbli/","pos":"adv.","tags":"","example":"The order will probably arrive next week.（订单大概下周到。）","category":"方式、连接与可能（怎么说、多大可能）"},{"id":50,"lang":"EN","headword":"possibly","meaning":"可能","phonetic":"/ˈpɑːsəbli/","pos":"adv.","tags":"","example":"Can you possibly ship it earlier?（你们能尽量早点发货吗？）","category":"方式、连接与可能（怎么说、多大可能）"},{"id":51,"lang":"EN","headword":"specifically","meaning":"具体地","phonetic":"/spəˈsɪfɪkli/","pos":"adv.","tags":"","example":"Tell me specifically which parts you need.（具体告诉我你需要哪些配件。）","category":"方式、连接与可能（怎么说、多大可能）"},{"id":52,"lang":"EN","headword":"directly","meaning":"直接地","phonetic":"/dəˈrektli/","pos":"adv.","tags":"","example":"You can contact the factory directly.（你可以直接联系工厂。）","category":"方式、连接与可能（怎么说、多大可能）"},{"id":53,"lang":"EN","headword":"sincerely","meaning":"真诚地","phonetic":"/sɪnˈsɪrli/","pos":"adv.","tags":"","example":"We sincerely hope to work with you.（我们真诚希望与您合作。）","category":"方式、连接与可能（怎么说、多大可能）"}],"sentences":[{"id":2,"lang":"RU","text":"Мы брали запчасти у завода: набрали заказов, собрали партию, убрали её в коробки и забрали со склада. Клиент выбрал лучшую цену.","zh":"","hint":"","scene":""},{"id":4,"lang":"EN","text":"I work for a company that sells auto parts to customers all over the world. Every morning, I open my computer, check the emails from different time zones, and answer the questions from my customers. Some of them are new. Most of them have worked with us for years.","zh":"","hint":"","scene":""},{"id":5,"lang":"EN","text":"Good morning. It's a pleasure to meet you.","zh":"早上好，很高兴认识您。","hint":"","scene":""},{"id":6,"lang":"EN","text":"We are a professional wholesale supplier of Chinese automotive spare parts based in China.","zh":"我们是一家位于中国的专业汽车配件批发供应商。","hint":"","scene":""},{"id":7,"lang":"EN","text":"We specialize in spare parts for Chinese vehicle brands, including Changan, Chery, Great Wall, Geely, and other major manufacturers.","zh":"我们专注于中国汽车品牌的配件，包括长安、奇瑞、长城、吉利以及其他主要汽车制造商的品牌。","hint":"","scene":""},{"id":8,"lang":"EN","text":"Our product range covers almost every part of the vehicle, including body parts, engine components, suspension systems, electrical parts, and lighting systems.","zh":"我们的产品几乎涵盖整车所有配件，包括车身件、发动机配件、底盘悬挂系统、电器件和灯具。","hint":"","scene":""},{"id":9,"lang":"EN","text":"We work with importers, wholesalers, distributors, and automotive parts retailers around the world.","zh":"我们的客户遍布世界各地，包括进口商、批发商、经销商和汽配零售商。","hint":"","scene":""},{"id":10,"lang":"EN","text":"Our goal is to provide competitive prices, reliable quality, and efficient service to help our customers grow their businesses.","zh":"我们的目标是提供有竞争力的价格、可靠的质量和高效的服务，帮助客户发展业务。","hint":"","scene":""},{"id":11,"lang":"EN","text":"We are looking for long-term business partners in overseas markets.","zh":"我们正在寻找海外市场的长期合作伙伴。","hint":"","scene":""},{"id":12,"lang":"EN","text":"If you are interested in Chinese automotive parts, we would be happy to discuss business opportunities with you.","zh":"如果您对中国品牌汽车配件感兴趣，我们很乐意与您探讨合作机会。","hint":"","scene":""},{"id":13,"lang":"EN","text":"Hello, sir. Are you looking for Chinese automotive spare parts?","zh":"供应商：您好，先生。您正在寻找中国品牌汽车配件吗？","hint":"","scene":""},{"id":14,"lang":"EN","text":"Yes. We import auto parts and distribute them to local wholesalers.","zh":"客户：是的。我们进口汽车配件，并分销给当地批发商。","hint":"","scene":""},{"id":15,"lang":"EN","text":"That's great. Which Chinese car brands are popular in your market?","zh":"供应商：太好了。哪些中国汽车品牌在您当地市场比较受欢迎？","hint":"","scene":""},{"id":16,"lang":"EN","text":"Chery, Changan, and Great Wall are becoming more popular.","zh":"客户：奇瑞、长安和长城越来越受欢迎。","hint":"","scene":""},{"id":17,"lang":"EN","text":"We supply spare parts for all these brands. We cover a wide range of products, from engine parts to body parts.","zh":"供应商：我们供应这些品牌的配件，产品范围很广，从发动机配件到车身件都有。","hint":"","scene":""},{"id":18,"lang":"EN","text":"Do you have a complete catalog?","zh":"客户：你们有完整的产品目录吗？","hint":"","scene":""},{"id":19,"lang":"EN","text":"Yes. We can provide catalogs and product information by brand and vehicle model.","zh":"供应商：有。我们可以按照品牌和车型提供产品目录及产品信息。","hint":"","scene":""},{"id":20,"lang":"EN","text":"What about your prices?","zh":"客户：你们价格怎么样？","hint":"","scene":""},{"id":21,"lang":"EN","text":"Our prices are competitive, especially for wholesale orders. We can offer better prices based on order quantities.","zh":"供应商：我们的价格很有竞争力，尤其是批发订单。我们可以根据采购数量提供更优惠的价格。","hint":"","scene":""},{"id":22,"lang":"EN","text":"Sounds interesting. Please send me your catalog and price list.","zh":"客户：听起来不错。请把产品目录和价格表发给我。","hint":"","scene":""},{"id":23,"lang":"EN","text":"Certainly. May I have your WhatsApp number or business email?","zh":"供应商：当然可以。请问您能提供 WhatsApp 号码或商务邮箱吗？","hint":"","scene":""},{"id":24,"lang":"EN","text":"We supply a wide range of automotive spare parts for Chinese vehicles.","zh":"我们供应各种中国品牌汽车配件。","hint":"","scene":""},{"id":25,"lang":"EN","text":"Our products include engine parts, transmission parts, suspension and steering components, brake systems, cooling systems, electrical parts, and body parts.","zh":"我们的产品包括发动机配件、变速箱配件、悬挂和转向零部件、制动系统、冷却系统、电器件和车身件。","hint":"","scene":""},{"id":26,"lang":"EN","text":"For body parts, we offer headlights, taillights, front bumpers, rear bumpers, hoods, doors, mirrors, and tailgates.","zh":"车身件方面，我们供应大灯、尾灯、前保险杠、后保险杠、机盖、车门、后视镜和背门。","hint":"","scene":""},{"id":27,"lang":"EN","text":"We also supply mechanical and electrical components for both traditional vehicles and new energy vehicles.","zh":"我们还供应传统燃油汽车和新能源汽车的机械及电气零部件。","hint":"","scene":""},{"id":28,"lang":"EN","text":"Whether you need fast-moving spare parts or a complete range of replacement parts, we can help you find suitable products.","zh":"无论您需要畅销易损件还是完整的替换配件系列，我们都可以帮助您寻找合适的产品。","hint":"","scene":""},{"id":29,"lang":"EN","text":"We can also check part numbers, confirm vehicle applications, and provide quotations according to your requirements.","zh":"我们还可以核对零件编号、确认适用车型，并根据您的要求提供报价。","hint":"","scene":""},{"id":30,"lang":"EN","text":"Could you give me a quotation for these parts?","zh":"客户：您能给这些配件报价吗？","hint":"","scene":""},{"id":31,"lang":"EN","text":"Sure. Could you please send me the part numbers and quantities?","zh":"供应商：当然可以。请提供零件编号和数量。","hint":"","scene":""},{"id":32,"lang":"EN","text":"I need 100 headlights, 200 bumpers, and 300 suspension arms.","zh":"客户：我需要100个大灯、200个保险杠和300个摆臂。","hint":"","scene":""},{"id":33,"lang":"EN","text":"No problem. Do you have the OE numbers or vehicle model information?","zh":"供应商：没问题。您有 OE 编号或者车型信息吗？","hint":"","scene":""},{"id":34,"lang":"EN","text":"I have the OE numbers and some product photos.","zh":"客户：我有 OE 编号和一些产品照片。","hint":"","scene":""},{"id":35,"lang":"EN","text":"Great. We will check the applications and confirm the prices.","zh":"供应商：很好。我们会核对适用车型并确认价格。","hint":"","scene":""},{"id":36,"lang":"EN","text":"Can you offer a better price for a large order?","zh":"客户：大订单能给更好的价格吗？","hint":"","scene":""},{"id":37,"lang":"EN","text":"Yes. We can offer volume discounts based on the order quantity.","zh":"供应商：可以。我们可以根据采购数量提供批量折扣。","hint":"","scene":""},{"id":38,"lang":"EN","text":"What is your minimum order quantity?","zh":"客户：最低起订量是多少？","hint":"","scene":""},{"id":39,"lang":"EN","text":"It depends on the product. For most items, we can discuss a flexible MOQ.","zh":"供应商：这取决于具体产品。对于大多数产品，我们可以讨论灵活的起订量。","hint":"","scene":""},{"id":40,"lang":"EN","text":"How long does it take to prepare the order?","zh":"客户：准备订单需要多长时间？","hint":"","scene":""},{"id":41,"lang":"EN","text":"Normally, it takes around 15 to 30 days, depending on product availability and order size. We will confirm the lead time before you place the order.","zh":"供应商：通常需要15到30天，具体取决于产品库存和订单规模。下单前我们会确认交货周期。","hint":"","scene":""},{"id":42,"lang":"EN","text":"We are interested in developing long-term partnerships with local distributors.","zh":"我们希望与当地经销商建立长期合作关系。","hint":"","scene":""},{"id":43,"lang":"EN","text":"We understand that every market has different vehicle populations, customer needs, and price expectations.","zh":"我们理解每个市场的汽车保有量、客户需求和价格预期都不同。","hint":"","scene":""},{"id":44,"lang":"EN","text":"We would like to learn more about your market and understand which Chinese car brands are selling well in your country.","zh":"我们希望进一步了解您的市场，了解哪些中国汽车品牌在贵国销售情况较好。","hint":"","scene":""},{"id":45,"lang":"EN","text":"If you already have a distribution network, we may be able to support you with a wider product range and a stable supply of spare parts.","zh":"如果您已经拥有分销网络，我们可以通过更广泛的产品范围和稳定的配件供应来支持您。","hint":"","scene":""},{"id":46,"lang":"EN","text":"We are also open to discussing exclusive distribution opportunities based on sales performance and market development.","zh":"我们也愿意根据销售业绩和市场开发情况讨论独家代理合作机会。","hint":"","scene":""},{"id":47,"lang":"EN","text":"Our goal is not just to sell products, but to build a successful business together.","zh":"我们的目标不仅仅是销售产品，而是与您共同建立成功的业务。","hint":"","scene":""},{"id":48,"lang":"EN","text":"Hi. What kind of auto parts do you specialize in?","zh":"客户：您好。你们主要经营哪些汽车配件？","hint":"","scene":""},{"id":49,"lang":"EN","text":"We specialize in spare parts for Chinese car brands.","zh":"供应商：我们专注于中国汽车品牌的配件。","hint":"","scene":""},{"id":50,"lang":"EN","text":"Which brands do you cover?","zh":"客户：你们供应哪些品牌？","hint":"","scene":""},{"id":51,"lang":"EN","text":"Changan, Chery, Great Wall, Geely, and several other brands.","zh":"供应商：长安、奇瑞、长城、吉利以及其他几个品牌。","hint":"","scene":""},{"id":52,"lang":"EN","text":"Do you supply both genuine and aftermarket parts?","zh":"客户：你们供应原厂件和售后市场配件吗？","hint":"","scene":""},{"id":53,"lang":"EN","text":"Yes. We can discuss different product options based on your market and budget.","zh":"供应商：是的。我们可以根据您的市场和预算讨论不同的产品选择。","hint":"","scene":""},{"id":54,"lang":"EN","text":"I'm interested in becoming a distributor in my country.","zh":"客户：我有兴趣成为贵国的经销商。","hint":"","scene":""},{"id":55,"lang":"EN","text":"That's exactly the kind of partnership we are looking for.","zh":"供应商：这正是我们正在寻找的合作伙伴类型。","hint":"","scene":""},{"id":56,"lang":"EN","text":"Could we exchange business cards?","zh":"客户：我们可以交换名片吗？","hint":"","scene":""},{"id":57,"lang":"EN","text":"Of course. Here's my card. I look forward to discussing business with you after the exhibition.","zh":"供应商：当然。这是我的名片。期待展会结束后与您进一步洽谈业务。","hint":"","scene":""},{"id":58,"lang":"RU","text":"можете дать скидку на упаковку?","zh":"可以给包装打折吗？","hint":"","scene":""},{"id":59,"lang":"JA","text":"こんにちは","zh":"你好","hint":"Konnichiwa","scene":"基本用语"},{"id":60,"lang":"JA","text":"こんばんは","zh":"晚上好","hint":"Konbanwa","scene":"基本用语"},{"id":61,"lang":"JA","text":"ありがとうございます","zh":"谢谢","hint":"Arigatō gozaimasu","scene":"基本用语"},{"id":62,"lang":"JA","text":"すみません","zh":"不好意思／劳驾","hint":"Sumimasen","scene":"基本用语"},{"id":63,"lang":"JA","text":"はい","zh":"是","hint":"Hai","scene":"基本用语"},{"id":64,"lang":"JA","text":"いいえ","zh":"不／不是","hint":"Iie","scene":"基本用语"},{"id":65,"lang":"JA","text":"お願いします","zh":"请／拜托","hint":"Onegai shimasu","scene":"基本用语"},{"id":66,"lang":"JA","text":"わかりません","zh":"我不明白","hint":"Wakarimasen","scene":"基本用语"},{"id":67,"lang":"JA","text":"英語を話せますか","zh":"您会说英语吗","hint":"Eigo o hanasemasu ka","scene":"基本用语"},{"id":68,"lang":"JA","text":"大丈夫です","zh":"没关系／不用了","hint":"Daijōbu desu","scene":"基本用语"},{"id":69,"lang":"JA","text":"トイレはどこですか","zh":"洗手间在哪里","hint":"Toire wa doko desu ka","scene":"问路"},{"id":70,"lang":"JA","text":"駅はどこですか","zh":"车站在哪里","hint":"Eki wa doko desu ka","scene":"问路"},{"id":71,"lang":"JA","text":"ホテルまでどう行きますか","zh":"去酒店怎么走","hint":"Hoteru made dō ikimasu ka","scene":"问路"},{"id":72,"lang":"JA","text":"ここはどこですか","zh":"这里是哪里","hint":"Koko wa doko desu ka","scene":"问路"},{"id":73,"lang":"JA","text":"空港へ行きたいです","zh":"我想去机场","hint":"Kūkō e ikitai desu","scene":"问路"},{"id":74,"lang":"JA","text":"いくらですか","zh":"多少钱","hint":"Ikura desu ka","scene":"购物"},{"id":75,"lang":"JA","text":"これ、ください","zh":"请给我这个","hint":"Kore, kudasai","scene":"购物"},{"id":76,"lang":"JA","text":"高いです","zh":"太贵了","hint":"Takai desu","scene":"购物"},{"id":77,"lang":"JA","text":"もう少し安くなりますか","zh":"能再便宜一点吗","hint":"Mō sukoshi yasuku narimasu ka","scene":"购物"},{"id":78,"lang":"JA","text":"カードで払えますか","zh":"能刷卡吗","hint":"Kādo de haraemasu ka","scene":"购物"},{"id":79,"lang":"JA","text":"メニューをください","zh":"请给我菜单","hint":"Menyū o kudasai","scene":"点餐"},{"id":80,"lang":"JA","text":"おすすめは何ですか","zh":"有什么推荐","hint":"Osusume wa nan desu ka","scene":"点餐"},{"id":81,"lang":"JA","text":"水をください","zh":"请给我水","hint":"Mizu o kudasai","scene":"点餐"},{"id":82,"lang":"JA","text":"お会計、お願いします","zh":"请结账","hint":"Okaikei, onegai shimasu","scene":"点餐"},{"id":83,"lang":"JA","text":"助けてください","zh":"请帮帮我","hint":"Tasukete kudasai","scene":"求助"},{"id":84,"lang":"JA","text":"警察を呼んでください","zh":"请叫警察","hint":"Keisatsu o yonde kudasai","scene":"求助"},{"id":85,"lang":"JA","text":"病院はどこですか","zh":"医院在哪里","hint":"Byōin wa doko desu ka","scene":"求助"},{"id":86,"lang":"JA","text":"財布をなくしました","zh":"我钱包丢了","hint":"Saifu o nakushimashita","scene":"求助"},{"id":87,"lang":"ES","text":"Hola","zh":"你好","hint":"欧拉","scene":"基本用语"},{"id":88,"lang":"ES","text":"Gracias","zh":"谢谢","hint":"格拉西亚斯","scene":"基本用语"},{"id":89,"lang":"ES","text":"Por favor","zh":"请／劳驾","hint":"波尔 法沃尔","scene":"基本用语"},{"id":90,"lang":"ES","text":"Sí","zh":"是","hint":"西","scene":"基本用语"},{"id":91,"lang":"ES","text":"No","zh":"不／不是","hint":"诺","scene":"基本用语"},{"id":92,"lang":"ES","text":"Perdón","zh":"对不起","hint":"贝尔东","scene":"基本用语"},{"id":93,"lang":"ES","text":"De nada","zh":"不客气","hint":"德 纳达","scene":"基本用语"},{"id":94,"lang":"ES","text":"No entiendo","zh":"我不明白","hint":"诺 恩蒂恩多","scene":"基本用语"},{"id":95,"lang":"ES","text":"¿Habla inglés?","zh":"您会说英语吗","hint":"阿布拉 因格莱斯","scene":"基本用语"},{"id":96,"lang":"ES","text":"Está bien","zh":"好的／没关系","hint":"埃斯塔 比恩","scene":"基本用语"},{"id":97,"lang":"ES","text":"¿Dónde está el baño?","zh":"洗手间在哪里","hint":"东德 埃斯塔 埃尔 巴尼奥","scene":"问路"},{"id":98,"lang":"ES","text":"¿Dónde está la estación?","zh":"车站在哪里","hint":"东德 埃斯塔 拉 埃斯塔西翁","scene":"问路"},{"id":99,"lang":"ES","text":"¿Cómo llego al hotel?","zh":"去酒店怎么走","hint":"科莫 耶戈 阿尔 欧特尔","scene":"问路"},{"id":100,"lang":"ES","text":"Estoy perdido","zh":"我迷路了","hint":"埃斯托伊 佩尔迪多","scene":"问路"},{"id":101,"lang":"ES","text":"¿Dónde está...?","zh":"……在哪里","hint":"东德 埃斯塔","scene":"问路"},{"id":102,"lang":"ES","text":"¿Cuánto cuesta?","zh":"多少钱","hint":"宽托 库埃斯塔","scene":"购物"},{"id":103,"lang":"ES","text":"Esto, por favor","zh":"请给我这个","hint":"埃斯托 波尔 法沃尔","scene":"购物"},{"id":104,"lang":"ES","text":"Es caro","zh":"太贵了","hint":"埃斯 卡罗","scene":"购物"},{"id":105,"lang":"ES","text":"¿Puede ser más barato?","zh":"能便宜一点吗","hint":"普埃德 塞尔 马斯 巴拉托","scene":"购物"},{"id":106,"lang":"ES","text":"¿Aceptan tarjeta?","zh":"能刷卡吗","hint":"阿塞普坦 塔尔赫塔","scene":"购物"},{"id":107,"lang":"ES","text":"La carta, por favor","zh":"请给我菜单","hint":"拉 卡尔塔 波尔 法沃尔","scene":"点餐"},{"id":108,"lang":"ES","text":"¿Qué recomienda?","zh":"有什么推荐","hint":"凯 雷科米恩达","scene":"点餐"},{"id":109,"lang":"ES","text":"Agua, por favor","zh":"请给我水","hint":"阿瓜 波尔 法沃尔","scene":"点餐"},{"id":110,"lang":"ES","text":"La cuenta, por favor","zh":"请结账","hint":"拉 库恩塔 波尔 法沃尔","scene":"点餐"},{"id":111,"lang":"ES","text":"Ayuda","zh":"救命／帮帮我","hint":"阿尤达","scene":"求助"},{"id":112,"lang":"ES","text":"Llame a la policía","zh":"请叫警察","hint":"亚梅 阿 拉 波利西亚","scene":"求助"},{"id":113,"lang":"ES","text":"¿Dónde está el hospital?","zh":"医院在哪里","hint":"东德 埃斯塔 埃尔 奥斯皮塔尔","scene":"求助"},{"id":114,"lang":"ES","text":"Perdí mi cartera","zh":"我丢了钱包","hint":"佩尔迪 米 卡尔特拉","scene":"求助"},{"id":115,"lang":"RU","text":"Качество продукции вам нужно какое.","zh":"您需要什么品质的产品。","hint":"","scene":""},{"id":116,"lang":"RU","text":"Сколько вам нужно?","zh":"您需要多少数量。","hint":"","scene":""},{"id":117,"lang":"JA","text":"人生最大の浪費は、お金の浪費ではなく、時間の浪費と、認識の遅れである。","zh":"人生最大的浪费，不是金钱的浪费，而是时间的浪费和认知的滞后。","hint":"","scene":""},{"id":118,"lang":"RU","text":"Са́мая больша́я пуста́я тра́та в жи́зни — не де́ньги, а вре́мя и запозда́лое понима́ние.","zh":"人生中最大的浪费不是金钱，而是时间和迟来的领悟。","hint":"","scene":""},{"id":119,"lang":"RU","text":"Са́мая больша́я пуста́я тра́та в жи́зни — не де́ньги, а вре́мя и запозда́лое понима́ние.","zh":"人生中最大的浪费不是金钱，而是时间和迟来的领悟。","hint":"","scene":""},{"id":120,"lang":"EN","text":"The greatest waste in life is not the waste of money, but the waste of time — and understanding that comes too late.","zh":"","hint":"","scene":""}]}</script>
+<script>
+(() => {
+  'use strict';
+  const DATA = JSON.parse(document.getElementById('hub-data').textContent);
+  const STORE_KEY = 'mlh_state_v1';
+  const VOICE_LANG = { EN: 'en-US', RU: 'ru-RU', TH: 'th-TH', AR: 'ar-SA', JA: 'ja-JP', ES: 'es-ES', KO: 'ko-KR' };
+  const LANG_NAMES = { EN: '英语', RU: '俄语', TH: '泰语', AR: '阿拉伯语', JA: '日语', ES: '西班牙语', KO: '韩语' };
+
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  };
+
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      if (s.date !== today()) { s.date = today(); s.done = {}; }
+      s.done = s.done || {};
+      s.customSentences = s.customSentences || [];
+      s.customVocab = s.customVocab || [];
+      s.deletedSentences = s.deletedSentences || [];
+      s.deletedVocab = s.deletedVocab || [];
+      return s;
+    } catch { return { date: today(), done: {}, customSentences: [], customVocab: [], deletedSentences: [], deletedVocab: [] }; }
+  }
+  const state = loadState();
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
+
+  const ui = {
+    tab: 'plan',
+    refSub: 'adverbs',
+    adverbCat: '全部',
+    travelLang: 'JA',
+    travelScene: '全部',
+    q: '',
+    sentLang: 'ALL',
+    sentMode: 'list',
+    rate: 0.8,
+    playing: false,
+    current: -1,
+    vocabLang: 'ALL',
+    vocabQ: '',
+    sentQ: '',
+    refQ: ''
+  };
+  let playToken = 0;
+  let toastTimer = null;
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const toast = (msg) => {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  };
+
+  function allSentences() {
+    return [...DATA.sentences, ...state.customSentences].filter(s => !state.deletedSentences.includes(s.id));
+  }
+  function allVocab() {
+    return [...DATA.vocab, ...state.customVocab].filter(v => !state.deletedVocab.includes(v.id));
+  }
+
+  function stopSpeech() {
+    playToken++;
+    ui.playing = false;
+    ui.current = -1;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  function speak(text, langCode, onEnd) {
+    if (!('speechSynthesis' in window)) { toast('当前浏览器不支持语音朗读'); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = VOICE_LANG[langCode] || 'en-US';
+    u.rate = ui.rate;
+    const voices = window.speechSynthesis.getVoices();
+    const exact = voices.find(v => v.lang.toLowerCase() === u.lang.toLowerCase());
+    const prefix = voices.find(v => v.lang.toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));
+    if (exact || prefix) u.voice = exact || prefix;
+    u.onend = () => { if (onEnd) onEnd(); };
+    u.onerror = () => { if (onEnd) onEnd(); };
+    window.speechSynthesis.speak(u);
+  }
+
+  function playList(list, startIdx, loop = true) {
+    if (!list.length) { toast('当前没有可朗读的句子'); return; }
+    const token = ++playToken;
+    ui.playing = true;
+    ui.current = startIdx;
+    render();
+    const step = (idx) => {
+      if (token !== playToken) return;
+      ui.current = idx;
+      render();
+      const s = list[idx];
+      speak(s.text, s.lang, () => {
+        if (token !== playToken) return;
+        if (!loop) { stopSpeech(); render(); return; }
+        const next = ui.sentMode === 'single' ? idx : (idx + 1) % list.length;
+        step(next);
+      });
+    };
+    step(startIdx);
+  }
+
+  function togglePlay(list) {
+    if (ui.playing) { stopSpeech(); render(); return; }
+    playList(list, ui.current >= 0 ? ui.current : 0);
+  }
+
+  // ---------- Rendering ----------
+  const ICONS = {
+    plan: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/>',
+    loop: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+    ref: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    vocab: '<path d="M4 7h16M4 12h16M4 17h9"/><path d="M18 15v6M15 18h6"/>'
+  };
+  const TABS = [['plan','今日计划'],['loop','句子循环'],['ref','速查资料'],['vocab','单词库']];
+
+  function renderNav() {
+    document.getElementById('nav').innerHTML = TABS.map(([id, label]) =>
+      `<button class="nav-btn ${ui.tab===id?'active':''}" data-action="tab" data-id="${id}">
+        <svg viewBox="0 0 24 24">${ICONS[id]}</svg><span>${label}</span>
+      </button>`).join('');
+  }
+
+  function renderPlan() {
+    let doneMin = 0;
+    for (const g of DATA.plan.groups) for (const it of g.items) if (state.done[it.id]) doneMin += it.minutes;
+    const pct = Math.round(doneMin / DATA.plan.total * 100);
+    const totalTasks = DATA.plan.groups.reduce((s,g) => s + g.items.length, 0);
+    const doneTasks = Object.keys(state.done).filter(k => state.done[k]).length;
+
+    let html = `
+      <header class="header"><h1>My Language Hub</h1><p class="sub">每日语言学习中心</p></header>
+      <section class="card progress-card">
+        <div class="progress-row"><span class="progress-label">今日进度</span><span class="progress-value">${doneMin} / ${DATA.plan.total} 分钟</span></div>
+        <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <p class="hint">${pct === 0
+          ? '今天还没有开始，完成一项任务就能累计进度。'
+          : pct === 100
+            ? '今日 45 分钟全部完成，太棒了！明天继续保持。'
+            : `已完成 ${pct}%（${doneTasks}/${totalTasks} 项），继续保持。`}</p>
+      </section>
+      <section class="tasks">`;
+    for (const g of DATA.plan.groups) {
+      const done = g.items.filter(i => state.done[i.id]).length;
+      html += `<div class="card lang-card" style="border-left-color:${g.color}">
+        <div class="lang-head"><strong>${esc(g.name)}</strong><span class="lang-meta">${g.minutes} 分钟 · ${done}/${g.items.length} 完成</span></div>`;
+      for (const it of g.items) {
+        const isDone = !!state.done[it.id];
+        html += `<div class="task-row ${isDone?'done':''}">
+          <div class="task-info" data-action="detail" data-id="${it.id}" data-lang="${g.code}">
+            <div class="task-title"><span class="dot"></span>${esc(it.title)}</div>
+            <div class="task-sub">${esc(it.subtitle)}</div>
+          </div>
+          <div class="task-right">
+            <span class="task-min">${it.minutes} 分钟</span>
+            ${isDone
+              ? `<span class="badge done" data-action="toggle" data-id="${it.id}" title="点击撤销">✓ 已完成</span>`
+              : `<button class="btn" data-action="toggle" data-id="${it.id}">完成</button>`}
+          </div>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+    html += `</section>
+      <div class="footer-tools">
+        <button data-action="reset">重置今日进度</button>
+        <button data-action="export">导出学习数据</button>
+      </div>`;
+    return html;
+  }
+
+  function filteredSentences() {
+    const q = ui.sentQ.trim().toLowerCase();
+    return allSentences().filter(s =>
+      (ui.sentLang === 'ALL' || s.lang === ui.sentLang) &&
+      (!q || s.text.toLowerCase().includes(q) || (s.zh||'').toLowerCase().includes(q) || (s.hint||'').toLowerCase().includes(q))
+    );
+  }
+
+  function renderLoop() {
+    const list = filteredSentences();
+    let html = `
+      <header class="header"><h1>句子循环</h1><p class="sub">听句子、看翻译与谐音，反复跟读</p></header>
+      <div class="section-head"><h2>添加句子</h2></div>
+      <div class="card">
+        <textarea id="ns-text" placeholder="输入要循环朗读的句子（可一次粘贴多句，每行一句）"></textarea>
+        <div style="height:8px"></div>
+        <input id="ns-zh" placeholder="中文意思（可选）" />
+        <div style="height:8px"></div>
+        <input id="ns-hint" placeholder="发音辅助（可选：罗马字 / 中文谐音）" />
+        <div style="height:8px"></div>
+        <div class="row">
+          <select id="ns-lang" class="grow">${Object.entries(LANG_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+          <button class="btn" data-action="add-sentence">添加</button>
+        </div>
+      </div>
+      <div class="section-head"><h2>循环播放</h2><span class="sub">${list.length} 句</span></div>
+      <div class="card">
+        <div class="row wrap" style="margin-bottom:10px">
+          ${ui.playing
+            ? `<button class="btn stop" style="background:#ef4444" data-action="play-sent">暂停</button>`
+            : `<button class="btn" data-action="play-sent">▶ 循环播放</button>`}
+          <button class="chip ${ui.sentMode==='list'?'active':''}" data-action="mode" data-id="list">列表循环</button>
+          <button class="chip ${ui.sentMode==='single'?'active':''}" data-action="mode" data-id="single">单句循环</button>
+        </div>
+        <div class="row wrap"><span class="count">语速</span>
+          ${[0.6,0.8,1.0,1.2].map(r=>`<button class="chip ${ui.rate===r?'active':''}" data-action="rate" data-id="${r}">${r.toFixed(1)}×</button>`).join('')}
+        </div>
+      </div>
+      <div style="height:12px"></div>
+      <input id="sent-q" placeholder="搜索原文、翻译或谐音…" value="${esc(ui.sentQ)}" />
+      <div style="height:8px"></div>
+      <div class="chip-row">
+        <button class="chip ${ui.sentLang==='ALL'?'active':''}" data-action="sent-lang" data-id="ALL">全部</button>
+        ${[...new Set(list.map(s=>s.lang).concat(Object.keys(LANG_NAMES)))].filter((v,i,a)=>a.indexOf(v)===i).map(k=>
+          `<button class="chip ${ui.sentLang===k?'active':''}" data-action="sent-lang" data-id="${k}">${LANG_NAMES[k]||k}</button>`).join('')}
+      </div>
+      <div class="list">`;
+    if (!list.length) html += `<div class="state">当前筛选下没有句子</div>`;
+    list.forEach((s, i) => {
+      const isCur = ui.playing && ui.current === i;
+      html += `<div class="item-card ${isCur?'current':''}">
+        <div class="item-top">
+          <div class="row"><span class="tag">${LANG_NAMES[s.lang]||s.lang}</span>${s.scene?`<span class="tag soft">${esc(s.scene)}</span>`:''}</div>
+          <div class="item-actions">
+            <button class="link-btn play" data-action="speak" data-text="${esc(s.text)}" data-lang="${s.lang}">朗读</button>
+            ${s.hint?`<button class="link-btn" data-action="hint" data-id="${esc(s.id)}">谐音</button>`:''}
+            ${s.custom?`<button class="link-btn danger" data-action="del-sent" data-id="${esc(s.id)}">删除</button>`:''}
+          </div>
+        </div>
+        <div class="main-text">${esc(s.text)}</div>
+        ${s.zh?`<div class="sub-text">${esc(s.zh)}</div>`:''}
+        ${s.hint && ui.hints && ui.hints[s.id]?`<div class="hint-text">${esc(s.hint)}</div>`:''}
+      </div>`;
+    });
+    html += `</div>`;
+    return html;
+  }
+
+  function renderRef() {
+    const q = ui.refQ.trim().toLowerCase();
+    let html = `
+      <header class="header"><h1>速查资料</h1><p class="sub">商务英语副词 · 旅游口语速查</p></header>
+      <div style="height:14px"></div>
+      <div class="row">
+        <button class="chip ${ui.refSub==='adverbs'?'active':''}" data-action="ref-sub" data-id="adverbs">商务英语副词 (38)</button>
+        <button class="chip ${ui.refSub==='travel'?'active':''}" data-action="ref-sub" data-id="travel">日语 / 西语旅游口语</button>
+      </div>
+      <div style="height:10px"></div>
+      <input id="ref-q" placeholder="搜索单词、释义、例句或句子…" value="${esc(ui.refQ)}" />`;
+    if (ui.refSub === 'adverbs') {
+      const cats = ['全部', ...DATA.adverbCats];
+      html += `<div style="height:10px"></div><div class="chip-row">` +
+        cats.map(c=>`<button class="chip ${ui.adverbCat===c?'active':''}" data-action="adv-cat" data-id="${esc(c)}">${esc(c)}</button>`).join('') + `</div><div class="list">`;
+      const items = DATA.adverbs.filter(a =>
+        (ui.adverbCat === '全部' || a.category === ui.adverbCat) &&
+        (!q || [a.word,a.meaning,a.example].join(' ').toLowerCase().includes(q)));
+      if (!items.length) html += `<div class="state">没有匹配的副词</div>`;
+      items.forEach(a => {
+        const exEn = a.example.split('（')[0];
+        html += `<div class="item-card">
+          <div class="item-top">
+            <div><span class="main-text" style="font-weight:600">${esc(a.word)}</span><span class="ipa">${esc(a.ipa)}</span>
+              <div class="sub-text">${esc(a.meaning)}</div></div>
+            <div class="item-actions">
+              <button class="link-btn play" data-action="speak" data-text="${esc(a.word)}" data-lang="EN">🔊</button>
+              <button class="link-btn" data-action="speak" data-text="${esc(exEn)}" data-lang="EN">例句</button>
+              <button class="link-btn" data-action="add-travel-sent" data-text="${esc(exEn)}" data-zh="${esc(a.example.replace(/^.*?（|）$/g,''))}" data-lang="EN">+ 循环</button>
+            </div>
+          </div>
+          <div class="example">${esc(a.example)}</div>
+        </div>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<div style="height:10px"></div><div class="row">
+        <button class="chip ${ui.travelLang==='JA'?'active':''}" data-action="travel-lang" data-id="JA">日语篇</button>
+        <button class="chip ${ui.travelLang==='ES'?'active':''}" data-action="travel-lang" data-id="ES">西班牙语篇</button>
+      </div><div style="height:8px"></div><div class="chip-row">
+        ${['全部','基本用语','问路','购物','点餐','求助'].map(c=>
+          `<button class="chip ${ui.travelScene===c?'active':''}" data-action="travel-scene" data-id="${c}">${c}</button>`).join('')}
+      </div><div class="list">`;
+      const items = DATA.travel.filter(t =>
+        t.lang === ui.travelLang &&
+        (ui.travelScene === '全部' || t.scene === ui.travelScene) &&
+        (!q || [t.text,t.roman,t.zh].join(' ').toLowerCase().includes(q)));
+      if (!items.length) html += `<div class="state">没有匹配的表达</div>`;
+      items.forEach(t => {
+        html += `<div class="item-card">
+          <div class="item-top">
+            <div class="row"><span class="tag soft">${esc(t.scene)}</span></div>
+            <div class="item-actions">
+              <button class="link-btn play" data-action="speak" data-text="${esc(t.text)}" data-lang="${t.lang}">🔊 发音</button>
+              <button class="link-btn" data-action="add-travel-sent" data-text="${esc(t.text)}" data-zh="${esc(t.zh)}" data-hint="${esc(t.roman)}" data-lang="${t.lang}">+ 循环</button>
+            </div>
+          </div>
+          <div class="main-text">${esc(t.text)}</div>
+          <div class="hint-text">${t.lang==='JA'?'罗马字':'中文谐音'}：${esc(t.roman)}</div>
+          <div class="sub-text">${esc(t.zh)}</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    return html;
+  }
+
+  function renderVocab() {
+    const q = ui.vocabQ.trim().toLowerCase();
+    const list = allVocab().filter(v =>
+      (ui.vocabLang === 'ALL' || v.lang === ui.vocabLang) &&
+      (!q || [v.headword,v.meaning,v.example].join(' ').toLowerCase().includes(q)));
+    return `
+      <header class="header"><h1>单词库</h1><p class="sub">汽配商务词 + 常用商务英语副词</p></header>
+      <div style="height:14px"></div>
+      <div class="card">
+        <div class="row">
+          <input id="nv-word" class="grow" placeholder="单词" />
+          <input id="nv-meaning" class="grow" placeholder="中文意思" />
+        </div>
+        <div style="height:8px"></div>
+        <div class="row">
+          <select id="nv-lang" class="grow">${Object.entries(LANG_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+          <button class="btn" data-action="add-vocab">添加</button>
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <input id="vocab-q" placeholder="搜索单词或释义…" value="${esc(ui.vocabQ)}" />
+      <div style="height:8px"></div>
+      <div class="chip-row">
+        ${['ALL','EN','RU','TH','AR','JA','ES'].map(k=>`<button class="chip ${ui.vocabLang===k?'active':''}" data-action="vocab-lang" data-id="${k}">${k==='ALL'?'全部':LANG_NAMES[k]}</button>`).join('')}
+      </div>
+      <div class="section-head"><h2>词表</h2><span class="sub">共 ${list.length} 个</span></div>
+      <div class="list">` +
+      (list.length ? list.map(v => `<div class="item-card">
+        <div class="item-top">
+          <div><span class="main-text" style="font-weight:600">${esc(v.headword)}</span>${v.phonetic?`<span class="ipa">${esc(v.phonetic)}</span>`:''}
+            <div class="sub-text">${esc(v.meaning)} ${v.tags?`<span class="tag soft">${esc(v.tags)}</span>`:''}</div></div>
+          <div class="item-actions">
+            <button class="link-btn play" data-action="speak" data-text="${esc(v.headword)}" data-lang="${v.lang}">🔊</button>
+            ${v.custom?`<button class="link-btn danger" data-action="del-vocab" data-id="${esc(v.id)}">删除</button>`:''}
+          </div>
+        </div>
+        ${v.example?`<div class="example">${esc(v.example)}
+          <button class="link-btn play" style="display:block;margin-top:4px" data-action="speak" data-text="${esc(v.example.split('（')[0])}" data-lang="${v.lang}">▶ 朗读例句</button>
+        </div>`:''}
+      </div>`).join('') : `<div class="state">没有匹配的单词</div>`) + `</div>`;
+  }
+
+  function render() {
+    renderNav();
+    const app = document.getElementById('app');
+    if (ui.tab === 'plan') app.innerHTML = renderPlan();
+    else if (ui.tab === 'loop') app.innerHTML = renderLoop();
+    else if (ui.tab === 'ref') app.innerHTML = renderRef();
+    else app.innerHTML = renderVocab();
+  }
+
+  function openDetail(id, code) {
+    const g = DATA.plan.groups.find(x => x.code === code);
+    const it = g && g.items.find(x => x.id === Number(id));
+    if (!it) return;
+    let content = '';
+    if (code === 'EN') {
+      if (it.title === '词汇复习') {
+        content = `<p class="sub-text">今日重点：常用商务英语副词（节选 6 个，完整 42 个见「速查资料」）</p><div class="list">` +
+          DATA.adverbs.slice(0,6).map(a=>`<div class="item-card"><div class="main-text">${esc(a.word)} <span class="ipa">${esc(a.ipa)}</span></div>
+            <div class="sub-text">${esc(a.meaning)}</div><div class="example">${esc(a.example)}</div>
+            <button class="link-btn play" style="margin-top:6px" data-action="speak" data-text="${esc(a.example.split('（')[0])}" data-lang="EN">▶ 朗读例句</button></div>`).join('') + `</div>`;
+      } else {
+        const pool = allSentences().filter(s => s.lang === 'EN');
+        const offset = { '听力训练': 0, '跟读发音': 10, '商务情景口语': 20 }[it.title] || 0;
+        const picks = pool.slice(offset, offset + 4);
+        content = `<p class="sub-text">${esc(it.subtitle)} · 汽配外贸实战句</p><div class="list">` +
+          picks.map(s=>`<div class="item-card"><div class="main-text">${esc(s.text)}</div>
+            ${s.zh?`<div class="sub-text">${esc(s.zh)}</div>`:''}
+            <button class="link-btn play" style="margin-top:8px" data-action="speak" data-text="${esc(s.text)}" data-lang="EN">▶ 朗读</button></div>`).join('') + `</div>`;
+      }
+    } else if (code === 'RU') {
+      const picks = allSentences().filter(s => s.lang === 'RU').slice(0,5);
+      content = `<p class="sub-text">${esc(it.subtitle)} · 俄语练习素材</p><div class="list">` +
+        picks.map(s=>`<div class="item-card"><div class="main-text">${esc(s.text)}</div>
+          ${s.zh?`<div class="sub-text">${esc(s.zh)}</div>`:''}
+          <button class="link-btn play" style="margin-top:8px" data-action="speak" data-text="${esc(s.text)}" data-lang="RU">▶ 朗读</button></div>`).join('') + `</div>`;
+    } else {
+      const daily = code === 'TH'
+        ? { text: 'สวัสดีครับ / สวัสดีค่ะ', zh: '你好（男用 / 女用）', hint: '萨瓦迪卡普 / 萨瓦迪卡' }
+        : { text: 'السلام عليكم', zh: '您好（平安降临于您）', hint: '阿萨拉姆 阿莱库姆' };
+      content = `<div class="item-card"><span class="tag">${esc(g.name)}每日一句 · 示例</span>
+        <div class="main-text" style="margin-top:10px;direction:${code==='AR'?'rtl':'ltr'}">${esc(daily.text)}</div>
+        <div class="hint-text">谐音：${esc(daily.hint)}</div><div class="sub-text">${esc(daily.zh)}</div>
+        <button class="link-btn play" style="margin-top:10px" data-action="speak" data-text="${esc(daily.text)}" data-lang="${code}">▶ 朗读发音</button></div>
+        <p class="hint">可在「句子循环」中添加自己积累的${esc(g.name)}句子，加入每日复习。</p>`;
+    }
+    document.getElementById('modal').innerHTML = `
+      <div class="modal-head"><div><h3>${esc(it.title)} · ${esc(g.name)}</h3>
+        <div class="modal-sub">${esc(it.subtitle)} · ${it.minutes} 分钟</div></div>
+        <button class="close-btn" data-action="close-modal">关闭</button></div>
+      ${content}
+      <div style="height:14px"></div>
+      <button class="btn ${state.done[it.id]?'ghost':'green'}" style="width:100%" data-action="toggle" data-id="${it.id}">
+        ${state.done[it.id]?'撤销完成':'✓ 标记完成'}</button>`;
+    document.getElementById('mask').classList.add('open');
+  }
+
+  // ---------- Events ----------
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const a = btn.dataset.action;
+    if (a === 'tab') {
+      if (ui.tab !== btn.dataset.id && ui.playing) stopSpeech();
+      ui.tab = btn.dataset.id;
+      render(); window.scrollTo(0,0);
+    } else if (a === 'toggle') {
+      const id = Number(btn.dataset.id);
+      state.done[id] = !state.done[id];
+      save(); render();
+      if (document.getElementById('mask').classList.contains('open')) {
+        document.getElementById('mask').classList.remove('open');
+        toast(state.done[id] ? '已完成任务，进度已更新' : '已撤销完成');
+      }
+    } else if (a === 'detail') {
+      openDetail(btn.dataset.id, btn.dataset.lang);
+    } else if (a === 'close-modal') {
+      document.getElementById('mask').classList.remove('open');
+    } else if (a === 'reset') {
+      if (confirm('确定重置今日学习进度吗？')) { state.done = {}; save(); render(); toast('今日进度已重置'); }
+    } else if (a === 'export') {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const el = document.createElement('a'); el.href = url; el.download = `my-language-hub-${today()}.json`; el.click();
+      URL.revokeObjectURL(url); toast('学习数据已导出');
+    } else if (a === 'speak') {
+      speak(btn.dataset.text, btn.dataset.lang, () => {});
+    } else if (a === 'play-sent') {
+      togglePlay(filteredSentences());
+    } else if (a === 'mode') {
+      ui.sentMode = btn.dataset.id; render();
+    } else if (a === 'rate') {
+      ui.rate = Number(btn.dataset.id); render();
+      if (ui.playing) toast(`语速已调整为 ${ui.rate.toFixed(1)}×（下一句生效）`);
+    } else if (a === 'sent-lang') {
+      stopSpeech(); ui.sentLang = btn.dataset.id; render();
+    } else if (a === 'hint') {
+      ui.hints = ui.hints || {};
+      ui.hints[btn.dataset.id] = !ui.hints[btn.dataset.id];
+      render();
+    } else if (a === 'add-sentence') {
+      const raw = document.getElementById('ns-text').value.trim();
+      if (!raw) { toast('请输入句子'); return; }
+      const zh = document.getElementById('ns-zh').value.trim();
+      const hint = document.getElementById('ns-hint').value.trim();
+      const lang = document.getElementById('ns-lang').value;
+      const lines = raw.split(/\n+/).filter(Boolean);
+      lines.forEach((line, i) => state.customSentences.push({
+        id: 'custom-' + Date.now() + '-' + i, lang, text: line.trim(),
+        zh: lines.length === 1 ? zh : '', hint: lines.length === 1 ? hint : '', custom: true, scene: '自建'
+      }));
+      save(); render(); toast(`已添加 ${lines.length} 句`);
+    } else if (a === 'del-sent') {
+      state.deletedSentences.push(btn.dataset.id);
+      if (ui.playing) stopSpeech();
+      save(); render(); toast('已删除');
+    } else if (a === 'add-travel-sent') {
+      const text = btn.dataset.text, zh = btn.dataset.zh || '', hint = btn.dataset.hint || '', lang = btn.dataset.lang;
+      if (allSentences().some(s => s.text === text && s.lang === lang)) { toast('句子已在循环中'); return; }
+      state.customSentences.push({ id: 'custom-' + Date.now(), lang, text, zh, hint, custom: true, scene: '速查加入' });
+      save(); toast('已加入句子循环');
+    } else if (a === 'ref-sub') {
+      ui.refSub = btn.dataset.id; render();
+    } else if (a === 'adv-cat') {
+      ui.adverbCat = btn.dataset.id; render();
+    } else if (a === 'travel-lang') {
+      ui.travelLang = btn.dataset.id; render();
+    } else if (a === 'travel-scene') {
+      ui.travelScene = btn.dataset.id; render();
+    } else if (a === 'add-vocab') {
+      const w = document.getElementById('nv-word').value.trim();
+      const m = document.getElementById('nv-meaning').value.trim();
+      const l = document.getElementById('nv-lang').value;
+      if (!w) { toast('请输入单词'); return; }
+      state.customVocab.push({ id: 'vc-' + Date.now(), lang: l, headword: w, meaning: m, custom: true });
+      save(); render(); toast('已加入单词库');
+    } else if (a === 'del-vocab') {
+      state.deletedVocab.push(btn.dataset.id); save(); render(); toast('已删除');
+    } else if (a === 'vocab-lang') {
+      ui.vocabLang = btn.dataset.id; render();
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    const id = e.target.id;
+    if (id === 'sent-q') { ui.sentQ = e.target.value; render(); document.getElementById('sent-q').focus(); }
+    else if (id === 'ref-q') { ui.refQ = e.target.value; render(); const el=document.getElementById('ref-q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    else if (id === 'vocab-q') { ui.vocabQ = e.target.value; render(); const el=document.getElementById('vocab-q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  });
+
+  document.getElementById('mask').addEventListener('click', (e) => {
+    if (e.target.id === 'mask') e.target.classList.remove('open');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { document.getElementById('mask').classList.remove('open'); stopSpeech(); render(); }
+  });
+
+  if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
+  render();
+})();
+</script>
+</body>
+</html>
